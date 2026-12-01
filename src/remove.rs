@@ -19,7 +19,7 @@ pub fn remove(RemoveCommand { name, force }: RemoveCommand) -> Result<()> {
         .unwrap_or_default();
 
     if name == config.default_branch {
-        return Err(eyre!("Cannot delete develop worktree"));
+        return Err(eyre!("Cannot delete '{}' worktree", config.default_branch));
     }
 
     let rev_parse = std::process::Command::new("git")
@@ -110,7 +110,8 @@ pub fn remove(RemoveCommand { name, force }: RemoveCommand) -> Result<()> {
 
     if !output.status.success() {
         return Err(eyre!(
-            "git branch -d exited with {}:\n{}",
+            "git branch {} exited with {}:\n{}",
+            if force { "-D" } else { "-d" },
             output.status,
             String::from_utf8_lossy(&output.stderr)
         ));

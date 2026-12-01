@@ -1,6 +1,6 @@
 use crate::{command::SyncCommand, config::Config};
 
-use color_eyre::{Result, eyre::eyre};
+use color_eyre::{Result, eyre::eyre, owo_colors::OwoColorize};
 
 pub fn sync(SyncCommand { rebase, autostash }: SyncCommand) -> Result<()> {
     let mut config_path = std::env::current_exe()?;
@@ -53,12 +53,16 @@ pub fn sync(SyncCommand { rebase, autostash }: SyncCommand) -> Result<()> {
             .arg("--diff-filter=U")
             .output()?;
 
-        if std::str::from_utf8(&merge_has_conflict.stdout)?
-            .trim()
-            .is_empty()
-        {
-            return Err(eyre!("git merge failed"));
+        let output = std::str::from_utf8(&merge_has_conflict.stdout)?;
+        if output.trim().is_empty() {
+            return Err(eyre!(
+                "git {} failed",
+                if rebase { "rebase" } else { "merge" }
+            ));
         }
+
+        eprintln!("{} git conflicts detected", "Warning:".yellow().bold());
+        eprintln!("{output}");
 
         return Ok(());
     }
