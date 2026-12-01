@@ -35,6 +35,47 @@ pub fn remove(RemoveCommand { name, force }: RemoveCommand) -> Result<()> {
     directory.pop();
     directory.push(name.replace('/', "__"));
 
+    if !force {
+        let status = std::process::Command::new("git")
+            .arg("fetch")
+            .arg(&config.remote)
+            .status()?;
+
+        if !status.success() {
+            return Err(eyre!("git fetch failed"));
+        }
+
+        let upstream = std::process::Command::new("git")
+            .arg("for-each-ref")
+            .arg("--format=%(upstream)")
+            .arg(format!("refs/heads/{name}"))
+            .output()?;
+
+        let upstream = std::str::from_utf8(&upstream.stdout)
+            .unwrap_or_default()
+            .trim();
+
+        let target = if upstream.is_empty() {
+            &format!("{}/{}", config.remote, config.default_branch)
+        } else {
+            upstream
+        };
+
+        let is_fully_merged = std::process::Command::new("git")
+            .arg("merge-base")
+            .arg("--is-ancestor")
+            .arg(&name)
+            .arg(target)
+            .status()
+            .is_ok_and(|status| status.success());
+
+        if !is_fully_merged {
+            return Err(eyre!(
+                "The worktree '{name}' is not fully merged. If you are sure you want to delete this worktree, run 'gwt remove -f {name}'.",
+            ));
+        }
+    }
+
     let mut command = std::process::Command::new("git");
     command.arg("worktree").arg("remove").arg(&directory);
 
