@@ -70,6 +70,8 @@ def --env --wrapped gwt [...args] {
     }
 
     let path = (gwt-bin ...$args | str trim)
-    cd $path
+    if ($path | is-not-empty) {
+      cd $path
+    }
 }
 
