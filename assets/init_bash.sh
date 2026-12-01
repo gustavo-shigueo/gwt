@@ -75,7 +75,8 @@ gwt() {
         if [[ $bare -eq 1 ]]; then
             branch="$(git branch --show-current | tr -d '[:space:]')"
 
-            root="$(git rev-parse --show-toplevel)"
+            local root
+            root="$(git rev-parse --show-toplevel)" || return
             cd "$root"
             cd '../_GWT_DEFAULT_BRANCH_' || return
 
