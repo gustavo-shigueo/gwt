@@ -44,14 +44,33 @@ pub fn setup() -> Result<()> {
     let target_directory_name = current_branch.replace('/', "__");
     let target_directory = current_directory.join(&target_directory_name);
 
+    if target_directory.exists() {
+        return Err(eyre!(
+            "The path '{}' already exists",
+            target_directory.display()
+        ));
+    }
+
     std::fs::create_dir(&target_directory)?;
 
-    for entry in std::fs::read_dir(&current_directory)? {
-        let entry = entry?;
-        if entry.file_name().to_str().unwrap_or_default() == target_directory_name {
-            continue;
+    let mut entries = std::fs::read_dir(&current_directory)?.collect::<Result<Vec<_>, _>>()?;
+    entries.sort_by(|a, b| {
+        if a.file_name().to_str().unwrap_or_default() == ".git" {
+            return std::cmp::Ordering::Greater;
         }
 
+        if b.file_name().to_str().unwrap_or_default() == ".git" {
+            return std::cmp::Ordering::Less;
+        }
+
+        a.file_name().cmp(&b.file_name())
+    });
+
+    let entries = entries
+        .iter()
+        .filter(|entry| entry.file_name().to_str().unwrap_or_default() != target_directory_name);
+
+    for entry in entries {
         std::fs::rename(entry.path(), target_directory.join(entry.file_name()))?;
     }
 
