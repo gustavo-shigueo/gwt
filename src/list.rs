@@ -6,7 +6,7 @@ pub fn list() -> Result<()> {
         .arg("list")
         .output()?;
 
-    println!("{}", std::str::from_utf8(&output.stdout)?);
+    print!("{}", std::str::from_utf8(&output.stdout)?);
 
     Ok(())
 }
