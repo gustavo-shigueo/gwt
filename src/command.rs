@@ -45,7 +45,7 @@ pub struct SwitchCommand {
 
 #[derive(Parser, Debug)]
 pub struct RemoveCommand {
-    /// Name of the brach to be deleted
+    /// Name of the branch to be deleted
     #[arg(add = ArgValueCompleter::new(complete_worktree_branch_candidates))]
     pub name: String,
 
