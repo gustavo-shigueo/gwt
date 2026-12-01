@@ -104,7 +104,7 @@ if ($PSVersionTable.PSVersion.Major -ge 6) {
                   }
               }
           } else {
-              @("switch", "setup", "remove", "list", "init", "complete", "sync") |
+              @("switch", "setup", "remove", "list", "sync") |
                   ForEach-Object {
                       [System.Management.Automation.CompletionResult]::new(
                           $_,
