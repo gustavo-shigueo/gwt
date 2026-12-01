@@ -35,6 +35,15 @@ pub fn remove(RemoveCommand { name, force }: RemoveCommand) -> Result<()> {
     directory.pop();
     directory.push(name.replace('/', "__"));
 
+    if std::env::current_dir()?
+        .canonicalize()?
+        .starts_with(directory.canonicalize()?)
+    {
+        return Err(eyre!(
+            "To delete the currently active worktree, please run a bare `gwt remove`",
+        ));
+    }
+
     if !force {
         let status = std::process::Command::new("git")
             .arg("fetch")
