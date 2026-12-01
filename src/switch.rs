@@ -1,4 +1,5 @@
 use crate::{command::SwitchCommand, config::Config};
+use color_eyre::owo_colors::OwoColorize;
 use color_eyre::{Result, eyre::eyre};
 use std::path::PathBuf;
 
@@ -86,7 +87,16 @@ pub fn switch(
     let original_env = main_worktree.join(".env");
     if original_env.is_file() {
         let new_env = target_worktree.join(".env");
-        std::fs::copy(&original_env, &new_env)?;
+
+        if let Err(e) = std::fs::copy(&original_env, &new_env) {
+            eprintln!(
+                "{} failed to copy your .env file",
+                "Warning:".yellow().bold()
+            );
+
+            eprintln!("Error was: {e}");
+            eprintln!();
+        }
     }
 
     let original_node_modules = main_worktree.join("node_modules");
@@ -94,10 +104,27 @@ pub fn switch(
         let new_node_modules = target_worktree.join("node_modules");
 
         #[cfg(target_os = "windows")]
-        std::os::windows::fs::symlink_dir(&original_node_modules, &new_node_modules)?;
+        if let Err(e) = std::os::windows::fs::symlink_dir(&original_node_modules, &new_node_modules)
+        {
+            eprintln!(
+                "{} failed to create symlink to node_modules. Make sure you have developer mode enabled in your Windows settings",
+                "Warning:".yellow().bold()
+            );
+
+            eprintln!("Error was: {e}");
+            eprintln!();
+        }
 
         #[cfg(target_family = "unix")]
-        std::os::unix::fs::symlink(&original_node_modules, &new_node_modules)?;
+        if let Err(e) = std::os::unix::fs::symlink(&original_node_modules, &new_node_modules) {
+            eprintln!(
+                "{} failed to create symlink to node_modules.",
+                "Warning:".yellow().bold()
+            );
+
+            eprintln!("Error was: {e}");
+            eprintln!();
+        }
     }
 
     println!("{}", target_worktree.display());

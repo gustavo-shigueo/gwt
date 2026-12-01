@@ -1,6 +1,7 @@
 use clap::{Command, CommandFactory, Parser};
 use clap_complete::CompleteEnv;
-use color_eyre::Result;
+use color_eyre::Section;
+use color_eyre::owo_colors::OwoColorize;
 
 mod branches;
 mod command;
@@ -28,12 +29,12 @@ fn command() -> Command {
     cmd
 }
 
-fn main() -> Result<()> {
+fn main() {
     CompleteEnv::with_factory(command).complete();
 
     let command = Cli::parse();
 
-    match command {
+    let result = match command {
         Cli::Switch(x) => switch(x),
         Cli::Sync(x) => sync(x),
         Cli::Remove(x) => remove(x),
@@ -44,5 +45,15 @@ fn main() -> Result<()> {
             complete(x);
             Ok(())
         }
+    };
+
+    if let Err(e) = result {
+        eprintln!("{} {e}", "Error:".red().bold());
+
+        if let Some(source) = e.source() {
+            eprintln!("{source}");
+        }
+
+        std::process::exit(1);
     }
 }
