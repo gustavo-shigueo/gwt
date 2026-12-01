@@ -1,6 +1,5 @@
 use clap::{Command, CommandFactory, Parser};
 use clap_complete::CompleteEnv;
-use color_eyre::Section;
 use color_eyre::owo_colors::OwoColorize;
 
 mod branches;
